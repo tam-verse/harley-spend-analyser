@@ -8,6 +8,8 @@
 import {
   extractLinesFromPdfDocument,
   parseTransactionsFromLines,
+  parseCsvRows,
+  parseTransactionsFromCsvRows,
   categorize,
   analyze,
   CATEGORIES,
@@ -39,7 +41,7 @@ function isDarkMode() {
 
 function currency(n) {
   const sign = n < 0 ? '-' : '';
-  return `${sign}$${Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `${sign}₹${Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 let idCounter = 0;
@@ -56,14 +58,28 @@ function toInputDate(date) {
 }
 
 // ---------------------------------------------------------------------------
-// PDF -> transactions
+// PDF / CSV -> transactions
 // ---------------------------------------------------------------------------
+// Apple Numbers' own file format can't be read here — it's a zip of
+// Snappy-compressed protobuf blobs with no browser-side library to decode
+// it — so a .numbers statement needs one manual step: Numbers' own
+// File > Export To > CSV. CSV from there (or from a bank's own export)
+// shares the same line-extraction shape as PDF text, just pre-split into
+// rows, so both funnel into the same transaction-record mapping below.
 async function extractTransactionsFromFile(file) {
-  const buffer = await file.arrayBuffer();
-  const loadingTask = window.pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
-  const pdfDocument = await loadingTask.promise;
-  const lines = await extractLinesFromPdfDocument(pdfDocument);
-  const parsed = parseTransactionsFromLines(lines);
+  const isCsv = file.name.toLowerCase().endsWith('.csv') || file.type === 'text/csv';
+  let lines, parsed;
+  if (isCsv) {
+    const text = await file.text();
+    lines = text.split(/\r\n|\r|\n/).filter((l) => l.trim() !== '');
+    parsed = parseTransactionsFromCsvRows(parseCsvRows(text));
+  } else {
+    const buffer = await file.arrayBuffer();
+    const loadingTask = window.pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
+    const pdfDocument = await loadingTask.promise;
+    lines = await extractLinesFromPdfDocument(pdfDocument);
+    parsed = parseTransactionsFromLines(lines);
+  }
   const transactions = parsed.map((t) => ({
     id: nextId(),
     date: t.date,
@@ -84,7 +100,11 @@ function UploadArea({ onFiles, isProcessing }) {
   const inputRef = useRef(null);
 
   const handleFiles = (fileList) => {
-    const files = Array.from(fileList || []).filter((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+    const files = Array.from(fileList || []).filter((f) => {
+      const name = f.name.toLowerCase();
+      return f.type === 'application/pdf' || f.type === 'text/csv'
+        || name.endsWith('.pdf') || name.endsWith('.csv');
+    });
     if (files.length) onFiles(files);
   };
 
@@ -104,16 +124,18 @@ function UploadArea({ onFiles, isProcessing }) {
     h('input', {
       ref: inputRef,
       type: 'file',
-      accept: 'application/pdf,.pdf',
+      accept: 'application/pdf,.pdf,text/csv,.csv',
       multiple: true,
       style: { display: 'none' },
       onChange: (e) => { handleFiles(e.target.files); e.target.value = ''; },
     }),
     h('div', { className: 'upload-icon' }, '📄'),
     h('div', { className: 'upload-text' },
-      isProcessing ? 'Reading statement…' : 'Drop bank / credit card statement PDFs here'
+      isProcessing ? 'Reading statement…' : 'Drop bank / credit card statement PDFs or CSVs here'
     ),
-    h('div', { className: 'upload-subtext' }, 'or click to choose files — nothing leaves your browser')
+    h('div', { className: 'upload-subtext' },
+      'or click to choose files — nothing leaves your browser. Apple Numbers file? Export To > CSV first.'
+    )
   );
 }
 
@@ -413,7 +435,7 @@ function App() {
       setRawFiles((prev) => prev.concat(newRawFiles));
     } catch (e) {
       console.error(e);
-      setError(`Could not read that PDF: ${e.message}`);
+      setError(`Could not read that file: ${e.message}`);
     } finally {
       setIsProcessing(false);
     }
@@ -442,7 +464,7 @@ function App() {
   return h('div', { className: 'app' },
     h('header', { className: 'app-header' },
       h('h1', null, 'Harley Spend Analyser'),
-      h('p', null, 'Upload a bank or credit card statement PDF. Everything is parsed and analyzed right in your browser — no data is uploaded anywhere.')
+      h('p', null, 'Upload a bank or credit card statement PDF or CSV. Everything is parsed and analyzed right in your browser — no data is uploaded anywhere.')
     ),
     h(UploadArea, { onFiles: handleFiles, isProcessing }),
     error && h('div', { className: 'banner banner--error' }, error),

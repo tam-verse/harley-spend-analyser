@@ -217,6 +217,127 @@ export function parseTransactionsFromLines(lines) {
 }
 
 // ---------------------------------------------------------------------------
+// 2b. CSV -> transaction parsing
+// ---------------------------------------------------------------------------
+// Covers statement exports that come as CSV rather than PDF text — e.g. a
+// bank statement authored in Apple Numbers (there is no way to read the
+// proprietary, Snappy-compressed-protobuf .numbers format in a browser, so
+// the supported path is Numbers' own File > Export To > CSV) or a CSV
+// exported straight from online banking / Excel.
+
+/** Parses one CSV line into fields, honoring quoted commas and "" escapes. */
+function parseCsvLine(line) {
+  const fields = [];
+  let field = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') { field += '"'; i += 1; }
+        else inQuotes = false;
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      fields.push(field);
+      field = '';
+    } else {
+      field += ch;
+    }
+  }
+  fields.push(field);
+  return fields.map((f) => f.trim());
+}
+
+/** Splits raw CSV text into rows of trimmed cells, skipping blank lines. */
+export function parseCsvRows(text) {
+  return text
+    .split(/\r\n|\r|\n/)
+    .filter((line) => line.trim() !== '')
+    .map(parseCsvLine);
+}
+
+// Header cell aliases -> canonical column name, matched case-insensitively
+// as a substring (e.g. "Transaction Date" matches the "date" alias). Loose
+// on purpose — statement exports word their headers differently.
+const CSV_HEADER_ALIASES = {
+  date: ['transaction date', 'txn date', 'value date', 'date'],
+  description: ['description', 'narration', 'particulars', 'details'],
+  amount: ['amount'],
+  drCr: ['dr / cr', 'dr/cr', 'debit/credit'],
+};
+
+/**
+ * Tries to read `row` as a table header, returning a { date, description,
+ * amount, drCr } map of column indexes if it looks like one (has at least a
+ * date and an amount column), otherwise null. Statement exports often carry
+ * a metadata preamble (account holder, account no., statement period, ...)
+ * before the real header row, so callers scan for this rather than
+ * assuming row 0 is the header.
+ */
+function matchCsvHeaderRow(row) {
+  const lower = row.map((c) => c.toLowerCase());
+  const cols = {};
+  for (const [field, aliases] of Object.entries(CSV_HEADER_ALIASES)) {
+    const idx = lower.findIndex((cell) => aliases.some((a) => cell.includes(a)));
+    if (idx !== -1) cols[field] = idx;
+  }
+  if (cols.date === undefined || cols.amount === undefined) return null;
+  return cols;
+}
+
+/**
+ * Parses CSV rows (as from parseCsvRows) into transaction records. Scans for
+ * a header row to map columns by name, then reads the rows below it as
+ * transactions until a footer row (closing balance, disclaimer text, ...)
+ * or another header ends the run. A trailing Dr/Cr column decides debit vs
+ * credit; without one, an amount defaults to debit — the same convention
+ * the PDF line parser uses for an unsigned amount.
+ */
+export function parseTransactionsFromCsvRows(rows) {
+  const transactions = [];
+  let cols = null;
+  for (const row of rows) {
+    const header = matchCsvHeaderRow(row);
+    if (header) { cols = header; continue; }
+    if (!cols) continue;
+
+    const dateMatch = matchLeadingDate((row[cols.date] || '').trim());
+    if (!dateMatch) continue;
+
+    const amountText = (row[cols.amount] || '').replace(/,/g, '').trim();
+    if (!amountText) continue;
+    const amountValue = parseFloat(amountText);
+    if (isNaN(amountValue)) continue;
+
+    const drCrText = cols.drCr !== undefined ? (row[cols.drCr] || '').trim().toUpperCase() : '';
+    let type = 'debit';
+    if (drCrText === 'CR' || drCrText === 'CREDIT') type = 'credit';
+
+    let description = cols.description !== undefined ? cleanDescription(row[cols.description] || '') : '';
+    if (!description) description = '(no description)';
+
+    transactions.push({
+      date: dateMatch.date,
+      dateText: dateMatch.matchedText.trim(),
+      description,
+      amount: Math.round(Math.abs(amountValue) * 100) / 100,
+      type,
+      raw: row.join(', '),
+    });
+  }
+  return transactions;
+}
+
+/** Convenience: raw CSV text straight to transaction records. */
+export function parseTransactionsFromCsvText(text) {
+  return parseTransactionsFromCsvRows(parseCsvRows(text));
+}
+
+// ---------------------------------------------------------------------------
 // 3. Categorization
 // ---------------------------------------------------------------------------
 

@@ -1,8 +1,9 @@
 # Harley Spend Analyser
 
-A small, client-side web app: upload a bank or credit card statement PDF,
-it extracts the transaction rows into an editable table, and shows a spend
-analysis (totals, category breakdown, spending over time, top merchants).
+A small, client-side web app: upload a bank or credit card statement PDF or
+CSV, it extracts the transaction rows into an editable table, and shows a
+spend analysis (totals, category breakdown, spending over time, top
+merchants).
 
 Everything runs in the browser. No server, no build step, no data ever
 leaves the device it's opened on.
@@ -11,11 +12,21 @@ leaves the device it's opened on.
 
 - **React** (loaded from a CDN, no build tooling) draws the UI.
 - **pdf.js** (Mozilla's PDF library, also from a CDN) reads the text out of
-  the PDF you upload.
+  a PDF you upload; a CSV is read as plain text instead.
 - Plain JavaScript in `src/statement-lib.js` turns that text into rows
   (date / description / amount), guesses a category for each row from its
   description, and computes the summary stats and charts.
 - **Chart.js** draws the charts.
+
+### Apple Numbers (`.numbers`) files
+
+`.numbers` is Apple's proprietary format — a zip of Snappy-compressed
+protobuf blobs with no undocumented spec and no browser-side library to
+read it, so the app can't open one directly. Export it to CSV first
+(Numbers → **File → Export To → CSV…**) and upload the resulting `.csv` —
+the parser below is built against exactly that shape (a metadata preamble
+above a `Transaction Date` / `Description` / `Amount` / `Dr / Cr` table),
+the kind produced by bank statements authored in Numbers.
 
 Because there's no build step, this repo *is* the deployed site — GitHub
 Pages can serve it as-is.
@@ -55,8 +66,8 @@ No GitHub Actions workflow is needed — there's nothing to build.
 
 ## Using the app
 
-1. Drop one or more statement PDFs onto the upload area (or click to choose
-   files).
+1. Drop one or more statement PDFs or CSVs onto the upload area (or click to
+   choose files). Got a `.numbers` file? Export it to CSV first — see above.
 2. Review the transactions table — pdf.js extraction plus a heuristic parser
    fill it in automatically. Fix anything that came out wrong (date,
    description, category, debit/credit, amount) by editing the cell
@@ -67,6 +78,21 @@ No GitHub Actions workflow is needed — there's nothing to build.
    from the PDF — useful if a statement's rows aren't being recognized.
 
 ## Notes on the parser
+
+### CSV
+
+The CSV parser scans for a header row (matching on cell text like
+"Transaction Date", "Description", "Amount", "Dr / Cr" — case-insensitive,
+substring match, so close variants still match) rather than assuming row 0
+is the header, since bank/Numbers exports often put an account-details
+preamble above the real table. Once found, transactions are read from the
+rows below it by column name until the table ends. A `Dr / Cr` (or
+`Debit/Credit`) column decides debit vs credit; without one, an amount
+defaults to debit, same as the PDF parser's rule below. Add more header
+aliases to `CSV_HEADER_ALIASES` in `src/statement-lib.js` for a statement
+whose column names aren't recognized.
+
+### PDF
 
 The row parser is a simple heuristic, not a full statement-format parser:
 
