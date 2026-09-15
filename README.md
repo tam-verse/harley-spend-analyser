@@ -112,3 +112,16 @@ Statements that don't fit this shape (multi-line entries, split debit/credit
 columns, scanned/image-only PDFs with no extractable text) will need manual
 cleanup in the table, or a tweak to the parsing rules in
 `src/statement-lib.js`.
+
+---
+
+## Also in this repo
+
+### `wedding-template/`
+
+A Gujarati–Bengali fusion wedding website — one page covering both families'
+rituals, with a countdown, a filterable events schedule, gallery, travel notes
+and an RSVP form. Same approach as the app above: no build step, so GitHub
+Pages serves it directly at `/wedding-template/`. All the content (names,
+dates, ceremonies, photos) lives in one `config.js`. See
+[`wedding-template/README.md`](wedding-template/README.md).
