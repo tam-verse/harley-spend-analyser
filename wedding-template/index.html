@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rohan &amp; Ananya · Wedding</title>
+  <meta name="description" content="A Gujarati–Bengali wedding. Events, rituals, travel and RSVP." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪔</text></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Karla:wght@300;400;500;600&family=Noto+Serif+Bengali:wght@400;600&family=Noto+Serif+Gujarati:wght@400;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#invitation">Skip to content</a>
+
+  <!-- ============================================================ nav -->
+  <header class="nav" id="nav">
+    <a class="nav__mark" href="#top" aria-label="Back to top">
+      <span data-bind="couple.groom.name">&nbsp;</span>
+      <span class="nav__amp">&amp;</span>
+      <span data-bind="couple.bride.name">&nbsp;</span>
+    </a>
+
+    <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">
+      <span class="nav__bars" aria-hidden="true"></span>
+      <span class="sr-only">Menu</span>
+    </button>
+
+    <nav class="nav__links" id="navLinks" aria-label="Sections">
+      <a href="#invitation">Invitation</a>
+      <a href="#story">Our story</a>
+      <a href="#events">Events</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#travel">Travel</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav__cta" href="#rsvp">RSVP</a>
+    </nav>
+  </header>
+
+  <!-- =========================================================== hero -->
+  <section class="hero" id="top">
+    <div class="hero__garland" aria-hidden="true"></div>
+
+    <div class="hero__inner">
+      <p class="hero__blessing">
+        <span lang="gu" data-bind="invitation.blessingGu">&nbsp;</span>
+        <span class="dot" aria-hidden="true">&#8226;</span>
+        <span lang="bn" data-bind="invitation.blessingBn">&nbsp;</span>
+      </p>
+
+      <p class="hero__kicker">We&rsquo;re getting married</p>
+
+      <h1 class="hero__names">
+        <span class="hero__name">
+          <span class="hero__latin" data-bind="couple.groom.name">&nbsp;</span>
+          <span class="hero__script" data-bind="couple.groom.script" data-bind-lang="couple.groom.scriptLang">&nbsp;</span>
+        </span>
+        <span class="hero__amp" aria-hidden="true">&amp;</span>
+        <span class="hero__name">
+          <span class="hero__latin" data-bind="couple.bride.name">&nbsp;</span>
+          <span class="hero__script" data-bind="couple.bride.script" data-bind-lang="couple.bride.scriptLang">&nbsp;</span>
+        </span>
+      </h1>
+
+      <div class="alpona" aria-hidden="true">
+        <svg viewBox="0 0 240 24" role="presentation">
+          <path d="M4 12h64" />
+          <path d="M236 12h-64" />
+          <path d="M120 4c-9 0-16 3.6-16 8s7 8 16 8 16-3.6 16-8-7-8-16-8z" />
+          <path d="M120 8.5c-5 0-9 1.6-9 3.5s4 3.5 9 3.5 9-1.6 9-3.5-4-3.5-9-3.5z" />
+          <circle cx="86" cy="12" r="2.4" />
+          <circle cx="154" cy="12" r="2.4" />
+        </svg>
+      </div>
+
+      <p class="hero__date">
+        <span data-bind="dateLine">&nbsp;</span>
+        <span class="hero__city" data-bind="cityLine">&nbsp;</span>
+      </p>
+
+      <div class="countdown" id="countdown" aria-live="polite"></div>
+
+      <div class="hero__actions">
+        <a class="btn btn--solid" href="#rsvp">RSVP</a>
+        <a class="btn btn--ghost" href="#events">See the events</a>
+      </div>
+
+      <p class="hero__hashtag" data-bind="hashtag">&nbsp;</p>
+    </div>
+  </section>
+
+  <!-- ===================================================== invitation -->
+  <section class="section section--invite" id="invitation">
+    <div class="frame reveal">
+      <span class="frame__corner frame__corner--tl" aria-hidden="true"></span>
+      <span class="frame__corner frame__corner--tr" aria-hidden="true"></span>
+      <span class="frame__corner frame__corner--bl" aria-hidden="true"></span>
+      <span class="frame__corner frame__corner--br" aria-hidden="true"></span>
+
+      <h2 class="section__title" data-bind="invitation.heading">&nbsp;</h2>
+      <p class="invite__body" data-bind="invitation.body">&nbsp;</p>
+
+      <div class="invite__families">
+        <div class="invite__family invite__family--gu">
+          <p class="invite__who" data-bind="couple.groom.fullName">&nbsp;</p>
+          <p class="invite__parents" data-bind="couple.groom.parents">&nbsp;</p>
+          <p class="invite__about" data-bind="couple.groom.about">&nbsp;</p>
+        </div>
+        <div class="invite__join" aria-hidden="true">
+          <span class="invite__knot"></span>
+        </div>
+        <div class="invite__family invite__family--bn">
+          <p class="invite__who" data-bind="couple.bride.fullName">&nbsp;</p>
+          <p class="invite__parents" data-bind="couple.bride.parents">&nbsp;</p>
+          <p class="invite__about" data-bind="couple.bride.about">&nbsp;</p>
+        </div>
+      </div>
+
+      <p class="invite__signoff" data-bind="invitation.signoff">&nbsp;</p>
+    </div>
+  </section>
+
+  <!-- ========================================================== story -->
+  <section class="section section--story" id="story">
+    <p class="section__eyebrow">Ours</p>
+    <h2 class="section__title">Our story</h2>
+    <ol class="timeline" id="storyList"></ol>
+  </section>
+
+  <!-- ========================================================= events -->
+  <section class="section section--events" id="events">
+    <p class="section__eyebrow">Seven days, two traditions</p>
+    <h2 class="section__title">Events &amp; rituals</h2>
+    <p class="section__lede">
+      Both families kept their own customs rather than picking one. Tap a
+      tradition to see only its rituals &mdash; each card says what actually
+      happens, in case it is your first.
+    </p>
+
+    <div class="tabs" role="tablist" aria-label="Filter events by tradition">
+      <button class="tab is-active" role="tab" aria-selected="true" data-filter="all">Everything</button>
+      <button class="tab" role="tab" aria-selected="false" data-filter="gujarati">Gujarati</button>
+      <button class="tab" role="tab" aria-selected="false" data-filter="bengali">Bengali</button>
+      <button class="tab" role="tab" aria-selected="false" data-filter="both">Together</button>
+    </div>
+
+    <div class="events" id="eventList"></div>
+  </section>
+
+  <!-- ======================================================== gallery -->
+  <section class="section section--gallery" id="gallery">
+    <p class="section__eyebrow">Before all this</p>
+    <h2 class="section__title">Gallery</h2>
+    <div class="gallery" id="galleryGrid"></div>
+  </section>
+
+  <!-- ========================================================= travel -->
+  <section class="section section--travel" id="travel">
+    <p class="section__eyebrow">Getting there, staying there</p>
+    <h2 class="section__title">Travel &amp; stay</h2>
+    <p class="section__lede" data-bind="travel.note">&nbsp;</p>
+
+    <div class="travel">
+      <div class="travel__col">
+        <h3 class="travel__head">Where to stay</h3>
+        <ul class="stays" id="stayList"></ul>
+      </div>
+      <div class="travel__col">
+        <h3 class="travel__head">Getting around</h3>
+        <ul class="getting" id="gettingList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== rsvp -->
+  <section class="section section--rsvp" id="rsvp">
+    <div class="rsvp">
+      <p class="section__eyebrow">One form, that&rsquo;s all</p>
+      <h2 class="section__title">RSVP</h2>
+      <p class="section__lede" data-bind="rsvp.deadline">&nbsp;</p>
+
+      <form class="form" id="rsvpForm" novalidate>
+        <div class="field">
+          <label for="rsvpName">Your name</label>
+          <input id="rsvpName" name="name" type="text" autocomplete="name" required />
+        </div>
+
+        <div class="field">
+          <label for="rsvpEmail">Email</label>
+          <input id="rsvpEmail" name="email" type="email" autocomplete="email" required />
+        </div>
+
+        <div class="field">
+          <label for="rsvpAttending">Will you be there?</label>
+          <select id="rsvpAttending" name="attending" required>
+            <option value="">Choose one</option>
+            <option value="yes">Joyfully yes</option>
+            <option value="no">Sadly cannot</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="rsvpGuests">Number in your party</label>
+          <input id="rsvpGuests" name="guests" type="number" min="1" max="10" value="1" />
+        </div>
+
+        <fieldset class="field field--wide" id="rsvpEvents">
+          <legend>Which events can you make?</legend>
+          <div class="checks" id="rsvpEventChecks"></div>
+        </fieldset>
+
+        <div class="field">
+          <label for="rsvpMeal">Meal preference</label>
+          <select id="rsvpMeal" name="meal">
+            <option value="either">No preference</option>
+            <option value="veg">Vegetarian</option>
+            <option value="nonveg">Non-vegetarian</option>
+            <option value="jain">Jain</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="rsvpSong">A song you want played</label>
+          <input id="rsvpSong" name="song" type="text" placeholder="Garba or Rabindrasangeet, both welcome" />
+        </div>
+
+        <div class="field field--wide">
+          <label for="rsvpNote">Anything we should know?</label>
+          <textarea id="rsvpNote" name="note" rows="3" placeholder="Allergies, access needs, arrival times…"></textarea>
+        </div>
+
+        <div class="form__foot">
+          <button class="btn btn--solid" type="submit">Send RSVP</button>
+          <p class="form__status" id="rsvpStatus" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============================================================ faq -->
+  <section class="section section--faq" id="faq">
+    <p class="section__eyebrow">Asked already</p>
+    <h2 class="section__title">Good questions</h2>
+    <div class="faq" id="faqList"></div>
+  </section>
+
+  <!-- ========================================================= footer -->
+  <footer class="footer">
+    <div class="alpona alpona--footer" aria-hidden="true">
+      <svg viewBox="0 0 240 24" role="presentation">
+        <path d="M4 12h64" />
+        <path d="M236 12h-64" />
+        <path d="M120 4c-9 0-16 3.6-16 8s7 8 16 8 16-3.6 16-8-7-8-16-8z" />
+        <path d="M120 8.5c-5 0-9 1.6-9 3.5s4 3.5 9 3.5 9-1.6 9-3.5-4-3.5-9-3.5z" />
+        <circle cx="86" cy="12" r="2.4" />
+        <circle cx="154" cy="12" r="2.4" />
+      </svg>
+    </div>
+
+    <p class="footer__names">
+      <span data-bind="couple.groom.name">&nbsp;</span>
+      &amp;
+      <span data-bind="couple.bride.name">&nbsp;</span>
+    </p>
+    <p class="footer__date" data-bind="dateLine">&nbsp;</p>
+
+    <h3 class="footer__head">Any trouble, call us</h3>
+    <ul class="contacts" id="contactList"></ul>
+
+    <p class="footer__hashtag" data-bind="hashtag">&nbsp;</p>
+  </footer>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
